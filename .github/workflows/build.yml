@@ -15,6 +15,13 @@ jobs:
           if ! grep -q "ai.quranlab:tajweedformer" "$F"; then
             printf '\ndependencies {\n    implementation("ai.quranlab:tajweedformer:4.0.2")\n}\n' >> "$F"
           fi
+          if ! grep -q "sherpa-onnx" "$F"; then
+            printf '\ndependencies {\n    implementation("com.github.k2-fsa:sherpa-onnx:v2.0.1")\n}\n' >> "$F"
+          fi
+          S=settings.gradle.kts
+          [ -f "$S" ] || S=settings.gradle
+          grep -q "jitpack.io" "$S" || sed -i 's|mavenCentral()|mavenCentral(); maven { url = uri("https://jitpack.io") }|g' "$S"
+          grep -q "jitpack.io" "$S" || { echo "jitpack was not added to $S"; exit 1; }
           printf '\nandroid {\n    defaultConfig {\n        minSdk = 26\n    }\n}\n' >> "$F"
           if [ -f app/signing.gradle ] && ! grep -q "signing.gradle" "$F"; then
             case "$F" in
@@ -22,7 +29,7 @@ jobs:
               *) printf "\napply from: 'signing.gradle'\n" >> "$F" ;;
             esac
           fi
-          cat "$F"
+          cat "$S" "$F"
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
