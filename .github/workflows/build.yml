@@ -2,11 +2,20 @@ name: Build APK
 on: [push, workflow_dispatch]
 permissions:
   contents: read
+  actions: write
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Delete old artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[].id')
+          for id in $ids; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+          done
       - name: Unzip project parts
         run: for f in part*.zip; do unzip -oq "$f"; done; ls
       - name: Add Quran Lab library and signing
