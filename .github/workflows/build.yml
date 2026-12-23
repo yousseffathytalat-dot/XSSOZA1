@@ -23,6 +23,11 @@ jobs:
           grep -q "jitpack.io" "$S" || sed -i 's|mavenCentral()|mavenCentral(); maven { url = uri("https://jitpack.io") }|g' "$S"
           grep -q "jitpack.io" "$S" || { echo "jitpack was not added to $S"; exit 1; }
           printf '\nandroid {\n    defaultConfig {\n        minSdk = 26\n    }\n}\n' >> "$F"
+          case "$F" in
+            *.kts) printf '\nconfigurations.all {\n    exclude(module = "sherpa-onnx-jvm")\n}\n' >> "$F" ;;
+            *) printf '\nconfigurations.all {\n    exclude module: "sherpa-onnx-jvm"\n}\n' >> "$F" ;;
+          esac
+          printf '\nandroid {\n    packaging {\n        jniLibs {\n            pickFirsts += "**/libonnxruntime.so"\n        }\n    }\n}\n' >> "$F"
           if [ -f app/signing.gradle ] && ! grep -q "signing.gradle" "$F"; then
             case "$F" in
               *.kts) printf '\napply(from = "signing.gradle")\n' >> "$F" ;;
